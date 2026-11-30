@@ -97,3 +97,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - WD-026~029 C03은 11-19에 등록한 PDF와 내용이 같아 업로드·INSERT하지 않았다. 그 4행의 title·line_no(…-NR)는 PDF(…VENT TO DRAIN PIT, …-PP)와 다르다.
 - 사용자 지시로 WD-026~029 C03(id 6796~6799)의 title·line_no를 PDF 값으로 정정(백업 `Reports/wd_c03_fix_backup_261130_190807.json`).
 - 같은 날 사용자 지시로 WD-026~029 C03의 Cloudinary PDF를 Raw File 파일로 덮어쓰고 file_link를 새 버전으로 갱신(이전 PDF·링크 백업 `Reports/wd_c03_replaced_261130_190901/`). 발행일은 2026-11-19 유지.
+- 사용자 지시로 WD-026~029 C03의 발행일을 2026-11-19 → 2026-11-30(PDF Revision 날짜)으로 변경(백업 `Reports/wd_c03_date_backup_261130_*.json`).
