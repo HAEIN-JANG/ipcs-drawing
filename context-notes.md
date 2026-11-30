@@ -95,3 +95,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - title은 PDF 표제란 값(DB의 이전 Rev에는 앞에 P가 붙은 오타가 많다). line_no는 DB 값이 PDF에 없으면 PDF 값(보온 코드 NR→PP/HT 변경).
 - 발행일은 PDF Revision 표의 날짜: 40 ISO·Support 2는 2026-11-30, AS ST-424 3건·HW 6건은 2026-11-27.
 - WD-026~029 C03은 11-19에 등록한 PDF와 내용이 같아 업로드·INSERT하지 않았다. 그 4행의 title·line_no(…-NR)는 PDF(…VENT TO DRAIN PIT, …-PP)와 다르다.
+- 사용자 지시로 WD-026~029 C03(id 6796~6799)의 title·line_no를 PDF 값으로 정정(백업 `Reports/wd_c03_fix_backup_261130_190807.json`).

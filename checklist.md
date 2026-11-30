@@ -52,4 +52,5 @@ Plan: 2026-09-27 전체 점검 보고서(ipcs-control·ipcs-material 형식)의 
 - [x] ISO 파일명 {drawing_no}_{rev}.pdf 로 변경 (51)
 - [x] Cloudinary 업로드 49 (ISO 47, Support 2)
 - [x] dwg_iso 47행, support_master 2행 INSERT, 최신 VIEW·링크 검증
-- [ ] 11-19 등록 WD-026~029 C03의 title·line_no 정정 (사용자 확인 대기)
+- [x] 11-19 등록 WD-026~029 C03의 title·line_no 정정
+- [ ] 오늘 파일 2건 교체 (대상 파일 확인 대기)
