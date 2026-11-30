@@ -87,3 +87,11 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - Cloudinary `IPCS_Drawing/SB/Large`(59)·`Small`(5) PDF 64개는 dwg_iso에 이미 system='SB'로 등록돼 있었다. Small 5건은 오늘 재업로드로 버전만 달라져 file_link를 새 URL로 갱신(백업 `Reports/sb_small_link_backup_261117_195449.json`).
 - System 필터 목록 `SYSTEMS`가 고정 목록이라 SB가 빠져 있어 추가했다(ISO·Support 공용). 앞으로 새 계통이 생기면 이 목록에도 넣어야 한다.
 - 사용자 지시로 `CCP-W-B251-PI-140-LN-051-1/-2`의 VOID 행(id 6121·6122)을 삭제(백업 `Reports/void_b251_ln051_delete_backup_261117_195829.json`). 두 도면은 C01A가 최신으로 보인다.
+
+## 2026-11-30 Raw File/Drawing 신규 Revision 등록
+- 스크립트 `scripts_tmp/register_raw_drawing_20261130.py`(입력은 `_analyze.py`→`_analyze2.py`), 로그·되돌리기 `Reports/raw_drawing_register_261130_185721.json`.
+- 파일명 `...-051(2OF2)-REV_C03-Model.pdf` → `...-051-2_C03.pdf` (시트 번호가 도면번호 끝 번호). Support 2개는 이미 규칙대로였다.
+- system은 폴더명이 아니라 DB의 같은 도면 값을 따른다(DW-505는 DW 폴더에 있지만 SS). DB에 없는 BWF-408 4건만 폴더명 FGH.
+- title은 PDF 표제란 값(DB의 이전 Rev에는 앞에 P가 붙은 오타가 많다). line_no는 DB 값이 PDF에 없으면 PDF 값(보온 코드 NR→PP/HT 변경).
+- 발행일은 PDF Revision 표의 날짜: 40 ISO·Support 2는 2026-11-30, AS ST-424 3건·HW 6건은 2026-11-27.
+- WD-026~029 C03은 11-19에 등록한 PDF와 내용이 같아 업로드·INSERT하지 않았다. 그 4행의 title·line_no(…-NR)는 PDF(…VENT TO DRAIN PIT, …-PP)와 다르다.

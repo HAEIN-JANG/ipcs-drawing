@@ -46,3 +46,10 @@ Plan: 2026-09-27 전체 점검 보고서(ipcs-control·ipcs-material 형식)의 
 - [x] 헤더 높이 자동(Revision 칩 여러 줄 시 숫자 잘림 방지)
 - [x] 재측정: 전 해상도·전 탭 가로 넘침 0, 콘솔 경고 0
 - [x] 커밋 (push는 finish 때)
+
+## 2026-11-30 Raw File/Drawing 신규 Revision 등록
+- [x] PDF 51개 분석 (표제란 번호·Rev·라인 크기, DB·Cloudinary 대조)
+- [x] ISO 파일명 {drawing_no}_{rev}.pdf 로 변경 (51)
+- [x] Cloudinary 업로드 49 (ISO 47, Support 2)
+- [x] dwg_iso 47행, support_master 2행 INSERT, 최신 VIEW·링크 검증
+- [ ] 11-19 등록 WD-026~029 C03의 title·line_no 정정 (사용자 확인 대기)
