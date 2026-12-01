@@ -105,3 +105,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - GM은 계통명을 알 수 없어 제목을 `GM System Pressure Test Package`로 두었고, pid_master에 GM이 없어 PID 도면번호 칸은 "—"이다.
 - 디자인: `templates/index.html` `</style>` 직전에 "제도 도면 대장" 톤 덮어쓰기 블록을 추가(잉크색 사이드바 + 호박색 활성 표시, 도면번호 고정폭, 표 머리글 대문자 제거, 포커스 링·reduced-motion). 마크업·JS는 변경 없음.
 - 로컬 확인 시 Flask는 템플릿을 캐시하므로 HTML 수정 후 서버 재시작이 필요하다.
+- 같은 날 사용자 지시로 DW·FG·GM·HW의 도면번호와 Cloudinary 파일명(PW·RW는 파일명만)에 BOP를 추가해 10건 모두 `CCGT-TP-BOP-{SYS}-001`로 통일했다. GM은 GT Miscellaneous System이라 system을 `GT MISC`(번호는 `…-BOP-GM-001`), 제목을 `GT Miscellaneous System Pressure Test Package`로 고쳤다(pid_master의 GT MISC와 연결). 위 '번호 통일 여부는 확인 필요'·'GM 계통명 불명' 항목은 해결됐다.
