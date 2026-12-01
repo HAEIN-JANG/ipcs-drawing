@@ -992,6 +992,98 @@
       .col-sup-iso { min-width: 140px; }
       .col-sup-remark { width: 70px; }
     }
+
+    /* ─── 디자인 최적화 (2026-12-02): 제도 도면 대장 톤 ──────────
+       잉크색 사이드바 + 종이색 작업면, 도면번호는 고정폭 숫자, 구조선은 얇은 괘선으로 통일.
+       마크업·JS는 건드리지 않고 이 블록이 앞선 규칙을 덮어쓴다. */
+    :root {
+      --bg: #eef1f2;
+      --surface: #fbfcfc;
+      --border: #dde2e5;
+      --border-dark: #bcc5ca;
+      --text: #16212b;
+      --text-muted: #55636e;
+      --text-light: #7a8791;
+      --accent: #17508f;
+      --accent-hover: #0f3d73;
+      --accent-soft: #e8f0f9;
+      --ink: #12202d;
+      --ink-line: #223445;
+      --mark: #e3a72f;
+      --radius: 4px;
+      --shadow-sm: 0 1px 2px rgba(18, 32, 45, .06);
+      --shadow-md: 0 6px 18px rgba(18, 32, 45, .14);
+    }
+    body { font-feature-settings: "tnum" 1, "zero" 0; -webkit-font-smoothing: antialiased; }
+
+    /* 사이드바 */
+    .sidebar { background: var(--ink); border-right: 1px solid var(--ink-line); color: #b4c2cd; }
+    .sidebar-header { border-bottom: 1px solid var(--ink-line); }
+    .sidebar-logo { font-weight: 600; letter-spacing: .02em; }
+    .sidebar-logo-icon { background: transparent; border: 1.5px solid var(--mark); color: var(--mark); border-radius: 3px; font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+    .nav-label { color: #6f8394; opacity: 1; text-transform: none; letter-spacing: .02em; font-size: 11px; font-weight: 500; }
+    .nav-item { color: #a9b9c6; border-left-width: 2px; transition: background .15s, color .15s; }
+    .nav-item:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+    .nav-item.active { background: rgba(255, 255, 255, .07); color: #fff; border-left-color: var(--mark); font-weight: 500; }
+    .nav-item.active .nav-icon { color: var(--mark); }
+
+    /* 상단 헤더 */
+    .top-header { background: var(--surface); }
+    .header-title { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+    .hstat-val { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.02em; }
+    .hstat-val.blue { color: var(--accent); }
+    .hstat-val.green { color: #17653f; }
+    .hstat-label { text-transform: none; letter-spacing: .01em; font-size: 10px; font-weight: 500; }
+    .rev-chip { border-radius: 2px; }
+
+    /* 툴바·버튼 */
+    .toolbar, .results-bar { background: var(--surface); }
+    .search-input, .filter-select { background-color: #fff; border-color: var(--border-dark); }
+    .search-input:focus, .filter-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(23, 80, 143, .16); }
+    .btn, .btn-sync { font-weight: 500; }
+    .btn-primary { background: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { border-color: var(--border-dark); color: var(--text); }
+    .btn-ghost:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn-sync { background: #17653f; }
+    .btn-sync:hover { background: #115133; }
+
+    /* 표 — 괘선이 있는 도면 대장 */
+    .table-container { border-radius: 4px; border-color: var(--border-dark); background: #fff; box-shadow: var(--shadow-sm); }
+    thead { background: #e6ebed; }
+    thead th { text-transform: none; letter-spacing: .01em; font-size: 12px; font-weight: 600; color: var(--text); padding: 10px 8px; box-shadow: inset 0 -1.5px 0 var(--border-dark); }
+    tbody tr { border-bottom: 0; }
+    tbody td { font-size: 12px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    tbody tr:nth-child(even) { background: #f8fafa; }
+    tbody tr:hover { background: var(--accent-soft); }
+    .td-dwgno { font-family: var(--font-mono); font-size: 12px; font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(23, 80, 143, .35); transition: color .15s, border-color .15s; }
+    .td-dwgno:hover { border-bottom-color: var(--accent-hover); }
+    .td-dwgno.no-link { border-bottom: 0; color: var(--text-muted); }
+    .size-badge { background: transparent; border: 1px solid var(--border-dark); border-radius: 2px; color: var(--text); font-family: var(--font-mono); font-weight: 500; }
+    .rev-badge { border-radius: 2px; font-weight: 500; }
+    .rev-blue { background: #e1edf8; color: #0f3d73; }
+    .rev-green { background: #dcf1e5; color: #14573a; }
+    .rev-amber { background: #fbefcf; color: #7a4a06; }
+
+    /* 페이지 이동 */
+    .page-btn { border-radius: 3px; border-color: var(--border-dark); font-variant-numeric: tabular-nums; }
+    .page-btn:hover { background: var(--accent-soft); }
+    .page-btn.active { background: var(--ink); border-color: var(--ink); }
+
+    /* 모달 */
+    .modal { border-radius: 6px; }
+    .modal-title-icon { border-radius: 3px; }
+    .drop-zone { border-radius: 4px; background: #fff; }
+    .btn-upload { background: var(--accent); }
+    .progress-bar-fill { background: var(--accent); }
+    .toast { background: var(--ink); border-left: 3px solid var(--mark); }
+
+    /* 접근성 — 키보드 포커스 표시, 움직임 줄이기 */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .sidebar :focus-visible { outline-color: var(--mark); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
   </style>
 </head>
 

@@ -98,3 +98,10 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 사용자 지시로 WD-026~029 C03(id 6796~6799)의 title·line_no를 PDF 값으로 정정(백업 `Reports/wd_c03_fix_backup_261130_190807.json`).
 - 같은 날 사용자 지시로 WD-026~029 C03의 Cloudinary PDF를 Raw File 파일로 덮어쓰고 file_link를 새 버전으로 갱신(이전 PDF·링크 백업 `Reports/wd_c03_replaced_261130_190901/`). 발행일은 2026-11-19 유지.
 - 사용자 지시로 WD-026~029 C03의 발행일을 2026-11-19 → 2026-11-30(PDF Revision 날짜)으로 변경(백업 `Reports/wd_c03_date_backup_261130_*.json`).
+
+## 2026-12-02 Test Package PDF 10건 반영, 화면 디자인 정리
+- Cloudinary 최상위에 올라온 `CCGT-TP-*-001` PDF 10개를 test_package_master에 반영(`scripts_tmp/register_test_package_20261202.py`). 기존 PW/RW/CCW는 도면번호(`…-BOP-PW-001` 등)를 유지하고 file_link만 새 PDF로 교체, AS·DW·FG·GM·HW·IA·SA 7건은 파일명을 도면번호로 신규 등록(발행일 2026-12-02).
+- 파일명에 BOP가 있는 것(AS·CCW·IA·SA)과 없는 것(DW·FG·GM·HW·PW·RW)이 섞여 있다. PW·RW는 기존 행 번호(BOP 포함)와 새 파일명(BOP 없음)이 달라 링크만 새 파일로 바뀌었다. 번호 통일 여부는 사용자 확인 필요.
+- GM은 계통명을 알 수 없어 제목을 `GM System Pressure Test Package`로 두었고, pid_master에 GM이 없어 PID 도면번호 칸은 "—"이다.
+- 디자인: `templates/index.html` `</style>` 직전에 "제도 도면 대장" 톤 덮어쓰기 블록을 추가(잉크색 사이드바 + 호박색 활성 표시, 도면번호 고정폭, 표 머리글 대문자 제거, 포커스 링·reduced-motion). 마크업·JS는 변경 없음.
+- 로컬 확인 시 Flask는 템플릿을 캐시하므로 HTML 수정 후 서버 재시작이 필요하다.
