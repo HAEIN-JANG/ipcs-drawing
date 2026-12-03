@@ -110,4 +110,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 ## 2026-12-03 Joint 번호 추가 도면 PDF 15건 교체
 - Revision 변경 없이 Joint 번호만 추가된 도면이라 사용자 지시대로 DB 행은 새로 만들지 않고, Cloudinary 기존 PDF를 삭제한 뒤 같은 public_id로 `Raw File/Drawing` 파일을 다시 올려 dwg_iso.file_link만 새 버전 URL로 갱신했다(`scripts_tmp/replace_joint_added_pdf_20261203.py`).
 - 이전 PDF·링크 백업은 `Reports/joint_added_replaced_261203/`(log.json에 old/new URL). 15건 모두 HTTP 200, 파일 크기 일치 확인.
-- DW-423-1은 교체한 C03보다 최신인 C03A 행이 있다(화면 기본 목록은 C03A를 보여 준다).
+- DW-423-1은 파일명이 `_C03`였지만 사용자 확인 결과 C03A PDF에 Joint 번호를 추가한 것이었다. 그래서 새 파일을 C03A PDF로 교체하고(이전 C03A PDF는 같은 백업 폴더), C03은 백업해 둔 원래 PDF로 다시 올려 복구했다.
