@@ -111,3 +111,8 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - Revision 변경 없이 Joint 번호만 추가된 도면이라 사용자 지시대로 DB 행은 새로 만들지 않고, Cloudinary 기존 PDF를 삭제한 뒤 같은 public_id로 `Raw File/Drawing` 파일을 다시 올려 dwg_iso.file_link만 새 버전 URL로 갱신했다(`scripts_tmp/replace_joint_added_pdf_20261203.py`).
 - 이전 PDF·링크 백업은 `Reports/joint_added_replaced_261203/`(log.json에 old/new URL). 15건 모두 HTTP 200, 파일 크기 일치 확인.
 - DW-423-1은 파일명이 `_C03`였지만 사용자 확인 결과 C03A PDF에 Joint 번호를 추가한 것이었다. 그래서 새 파일을 C03A PDF로 교체하고(이전 C03A PDF는 같은 백업 폴더), C03은 백업해 둔 원래 PDF로 다시 올려 복구했다.
+
+## 2026-12-03 Test Package PDF 10건 새 파일로 재연결
+- 사용자가 Cloudinary `Test Package` 폴더에 같은 10개 계통 PDF를 다시 올렸다(DW·FG·GM·HW·PW·RW는 이번에도 BOP 없는 이름). 12-02 규칙대로 BOP 이름으로 rename(기존 것 덮어쓰기)하고 test_package_master.file_link 10건을 새 버전 URL로 갱신(`scripts_tmp/relink_test_package_20261203.py`).
+- 이전 PDF·링크 백업 `Reports/test_package_replaced_261203/`(log.json). 10건 모두 HTTP 200.
+- 앞으로도 BOP 없는 이름으로 올라오면 같은 방식으로 맞춘다.
