@@ -106,3 +106,8 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 디자인: `templates/index.html` `</style>` 직전에 "제도 도면 대장" 톤 덮어쓰기 블록을 추가(잉크색 사이드바 + 호박색 활성 표시, 도면번호 고정폭, 표 머리글 대문자 제거, 포커스 링·reduced-motion). 마크업·JS는 변경 없음.
 - 로컬 확인 시 Flask는 템플릿을 캐시하므로 HTML 수정 후 서버 재시작이 필요하다.
 - 같은 날 사용자 지시로 DW·FG·GM·HW의 도면번호와 Cloudinary 파일명(PW·RW는 파일명만)에 BOP를 추가해 10건 모두 `CCGT-TP-BOP-{SYS}-001`로 통일했다. GM은 GT Miscellaneous System이라 system을 `GT MISC`(번호는 `…-BOP-GM-001`), 제목을 `GT Miscellaneous System Pressure Test Package`로 고쳤다(pid_master의 GT MISC와 연결). 위 '번호 통일 여부는 확인 필요'·'GM 계통명 불명' 항목은 해결됐다.
+
+## 2026-12-03 Joint 번호 추가 도면 PDF 15건 교체
+- Revision 변경 없이 Joint 번호만 추가된 도면이라 사용자 지시대로 DB 행은 새로 만들지 않고, Cloudinary 기존 PDF를 삭제한 뒤 같은 public_id로 `Raw File/Drawing` 파일을 다시 올려 dwg_iso.file_link만 새 버전 URL로 갱신했다(`scripts_tmp/replace_joint_added_pdf_20261203.py`).
+- 이전 PDF·링크 백업은 `Reports/joint_added_replaced_261203/`(log.json에 old/new URL). 15건 모두 HTTP 200, 파일 크기 일치 확인.
+- DW-423-1은 교체한 C03보다 최신인 C03A 행이 있다(화면 기본 목록은 C03A를 보여 준다).
