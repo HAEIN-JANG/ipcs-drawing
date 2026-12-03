@@ -116,3 +116,10 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 사용자가 Cloudinary `Test Package` 폴더에 같은 10개 계통 PDF를 다시 올렸다(DW·FG·GM·HW·PW·RW는 이번에도 BOP 없는 이름). 12-02 규칙대로 BOP 이름으로 rename(기존 것 덮어쓰기)하고 test_package_master.file_link 10건을 새 버전 URL로 갱신(`scripts_tmp/relink_test_package_20261203.py`).
 - 이전 PDF·링크 백업 `Reports/test_package_replaced_261203/`(log.json). 10건 모두 HTTP 200.
 - 앞으로도 BOP 없는 이름으로 올라오면 같은 방식으로 맞춘다.
+
+## 2026-12-03 GM Test Package PDF 태그 형식 통일
+- `Raw File/CCGT-TP-BOP-GM-001.pdf` 15쪽에 사용자가 텍스트 상자로 넣은 BOP-GM-019~026을 기존 형식으로 바꿨다(`scripts_tmp/gm_tag_format_20261203.py`). 빨간 선 → 패키지 색 Package Line(굵기 8, 투명도 0.55), 그리고 Package Leader(끝 원형) + Package Tag Box + Package Tag. 번호는 기존처럼 `(VT)`를 붙였고, 8개 패키지마다 다른 색을 썼다.
+- 위 줄(019~022)은 빈 공간이 없어서, 태그 오른쪽 끝이 다이아몬드(34A~34D) 앞에서 멈추게 했다. 그래서 왼쪽 "Closed cooling water system" 점선 상자와 배관 일부를 가린다. 아래 줄(023~026)은 다이아몬드 아래 빈 공간에 놓았다.
+- 문서 안 Package Tag 27개 모두 FreeText 영역을 Tag Box 안쪽에 맞추고, 가로·세로 가운데 정렬로 외관(AP)을 다시 그렸다(/Q 1, DS·RC text-align:center).
+- Package Box(반투명 영역)는 019~026의 시험 범위를 알 수 없어 넣지 않았다.
+- 원본 백업 `Reports/gm_tag_format_backup_261203/`. Cloudinary·DB 링크에는 아직 반영하지 않았다.
