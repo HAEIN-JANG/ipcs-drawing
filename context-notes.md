@@ -123,3 +123,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 문서 안 Package Tag 27개 모두 FreeText 영역을 Tag Box 안쪽에 맞추고, 가로·세로 가운데 정렬로 외관(AP)을 다시 그렸다(/Q 1, DS·RC text-align:center).
 - Package Box(반투명 영역)는 019~026의 시험 범위를 알 수 없어 넣지 않았다.
 - 원본 백업 `Reports/gm_tag_format_backup_261203/`. Cloudinary·DB 링크에는 아직 반영하지 않았다.
+- 같은 날 2차: `Raw File`의 ST-484-1·IA-077-1 C03 PDF 2건(Joint 번호만 추가)도 같은 방식으로 교체·재연결(`scripts_tmp/replace_joint_added_pdf_20261203b.py`, 백업 `Reports/joint_added_replaced_261203b/`). 2건 모두 HTTP 200, 크기 일치.
