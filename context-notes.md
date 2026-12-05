@@ -130,3 +130,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 15쪽 019~026은 12-03과 같은 형식(Package Line + Leader + Tag Box + Tag)으로 다시 만들었다. 번호가 길어져 위 줄(019~022) 태그가 서로 겹쳐서, 위·아래 줄 모두 각 다이아몬드(34x/35x) 바로 아래에 가운데 놓고 이웃과 겹치면 좌우로 벌렸다(간격 8pt).
 - Tag Box 폭은 글자 폭 + 좌우 여백 15pt(기존 태그와 같은 여백). 가운데 기준으로 늘리되, 왼쪽 도면 테두리 밖으로 나가는 6·9·13쪽 태그(001-10, 001-5, 001-12)는 왼쪽 끝을 테두리 안에 두고 오른쪽으로 늘렸다.
 - 27개 Tag 모두 가로·세로 가운데 정렬. 원본 백업 `Reports/gm_tag_rename_backup_261205/`. Cloudinary·DB 링크에는 반영하지 않았다.
+- (추가) 사용자 요청으로 019~026에도 Package Box(반투명 색칠 영역)를 넣었다(`scripts_tmp/gm_package_box_20261205.py`). 기존과 같은 형식으로 테두리는 패키지 기본색(굵기 4), 채움은 기본색 35% 농도, 투명도 0.45다. 영역은 Package Line과 옆 34x/35x 다이아몬드를 덮고, 아래 변은 Tag Box 위에서 멈춘다. 그리는 순서도 기존처럼 Package Line 바로 뒤에 두었다. 백업 `Reports/gm_package_box_backup_261205/`.
