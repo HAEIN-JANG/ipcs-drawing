@@ -131,3 +131,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - Tag Box 폭은 글자 폭 + 좌우 여백 15pt(기존 태그와 같은 여백). 가운데 기준으로 늘리되, 왼쪽 도면 테두리 밖으로 나가는 6·9·13쪽 태그(001-10, 001-5, 001-12)는 왼쪽 끝을 테두리 안에 두고 오른쪽으로 늘렸다.
 - 27개 Tag 모두 가로·세로 가운데 정렬. 원본 백업 `Reports/gm_tag_rename_backup_261205/`. Cloudinary·DB 링크에는 반영하지 않았다.
 - (추가) 사용자 요청으로 019~026에도 Package Box(반투명 색칠 영역)를 넣었다(`scripts_tmp/gm_package_box_20261205.py`). 기존과 같은 형식으로 테두리는 패키지 기본색(굵기 4), 채움은 기본색 35% 농도, 투명도 0.45다. 영역은 Package Line과 옆 34x/35x 다이아몬드를 덮고, 아래 변은 Tag Box 위에서 멈춘다. 그리는 순서도 기존처럼 Package Line 바로 뒤에 두었다. 백업 `Reports/gm_package_box_backup_261205/`.
+- (반영) 위 PDF를 Cloudinary `CCGT-TP-BOP-GM-001`에 덮어쓰고 test_package_master(id 7) file_link를 새 버전 URL(v1796474217)로 바꿨다(`scripts_tmp/relink_gm_package_20261205.py`). 받은 파일이 로컬 PDF와 바이트 단위로 같음을 확인했고, 웹 앱 캐시도 비웠다. 이전 PDF·링크 백업 `Reports/test_package_replaced_261205/`(log.json).
