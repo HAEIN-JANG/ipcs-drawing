@@ -767,8 +767,8 @@ def _parse_upload(cat, file):
                      revision=_pick(r, "Rev."), issued_date=_date(r.get("Date")))
                 for r in _read_excel(file, 1)]
     if cat == "testpackage":
-        # Test Package PID 번호의 끝 XXX는 001로 등록한다(2026-10-08 사용자 지시).
-        return [_row(drawing_no=re.sub(r"-XXX$", "-001", _pick(r, "TEST PACKAGE PID"), flags=re.I),
+        # Test Package PID 번호 끝의 -XXX/-001은 떼고 등록한다(2026-12-05 사용자 지시, 예: CCGT-TP-BOP-GM).
+        return [_row(drawing_no=re.sub(r"-(XXX|001)$", "", _pick(r, "TEST PACKAGE PID"), flags=re.I),
                      system=_pick(r, "SYSTEM"), title=_pick(r, "DESCRIPTION"), issued_date=_date(r.get("DATE")))
                 for r in _read_excel(file, 0)]
     return [_row(drawing_no=_pick(r, "MARKED PID"), system=_pick(r, "SYSTEM"), title=_pick(r, "DESCRIPTION"),
