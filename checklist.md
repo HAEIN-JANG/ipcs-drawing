@@ -58,4 +58,5 @@ Plan: 2026-09-27 전체 점검 보고서(ipcs-control·ipcs-material 형식)의 
 ## 2026-12-08 로딩·먹통 수정
 - [x] 로딩 막 제거
 - [x] 요청 경합·Export·캐시 문제 수정, 재현 시험 통과
-- [ ] finish 후 배포, Render Start Command 확인
+- [x] 최적화·finish 후 push
+- [ ] Render Start Command 변경(사용자)

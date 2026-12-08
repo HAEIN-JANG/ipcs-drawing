@@ -146,3 +146,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 서버: 같은 통계·필터 계산은 한 번만 실행, DB 오류 때 빈 필터 목록을 30분 캐시하던 것 제거, 조회 중 무효화된 결과는 캐시하지 않음, DB 조회 제한 30초.
 - render.yaml: threads 2→8, max-requests 300→2000(워커 1개라 재시작 때마다 잠시 멈춤). 대시보드의 Start Command가 render.yaml보다 우선일 수 있어 확인 필요.
 - 로컬 5100 포트는 Windows가 막을 수 있다. `PORT=5188 python app.py`로 실행.
+- (최적화·finish) 업로드 미리보기 대기 중 파일을 바꾸면 이전 응답을 버리도록 수정. Support 필터 첫 조회를 병렬화(6.9초→3.5초). Render httpx 0.28 venv로 전 탭 조회·Export·Print·이력·업로드 미리보기 확인 후 push.

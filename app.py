@@ -560,13 +560,13 @@ def api_init():
 @cached_get
 def api_support_filters():
     system = request.args.get("system", "")
-    return jsonify({
-        "systems":   SYSTEMS,
-        "types":     SUPPORT_TYPES,
-        "revisions": _get_distinct("support_master", "revision"),
-        "remarks":   _get_distinct("support_master", "remark"),
-        "sizes":     _get_distinct("support_master", "size", system or None),
-    })
+    # 지지대는 2만 건이 넘어 세 목록을 차례로 읽으면 첫 조회가 7초 가까이 걸린다 — 동시에 읽는다.
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        revisions = ex.submit(_get_distinct, "support_master", "revision")
+        remarks   = ex.submit(_get_distinct, "support_master", "remark")
+        sizes     = ex.submit(_get_distinct, "support_master", "size", system or None)
+        return jsonify({"systems": SYSTEMS, "types": SUPPORT_TYPES, "revisions": revisions.result(),
+                        "remarks": remarks.result(), "sizes": sizes.result()})
 
 
 @app.route("/api/pid/filters")

@@ -2050,6 +2050,7 @@
       if (!btn.classList.contains('ready')) return;
       const cat = state.category;
       const dry = !uploadPreviewed;
+      const file = selectedFile;
 
       btn.disabled = true;
       btn.textContent = dry ? 'Checking...' : 'Uploading...';
@@ -2069,13 +2070,15 @@
 
       try {
         const formData = new FormData();
-        formData.append('file', selectedFile);
+        formData.append('file', file);
         const res = await writeFetch(`/api/${cat}/upload${dry ? '?dry_run=1' : ''}`, { body: formData });
         const data = await res.json();
 
         clearInterval(ticker);
         fill.style.width = '100%';
         ptxt.textContent = 'Done';
+        // 미리보기를 기다리는 동안 파일을 바꾸거나 창을 새로 열었으면 버린다(미리보기 없이 저장되지 않도록)
+        if (dry && selectedFile !== file) return;
 
         if (data.error) {
           result.className = 'upload-result error';
