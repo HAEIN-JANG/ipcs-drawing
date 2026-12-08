@@ -138,3 +138,11 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 웹 업로드(app.py testpackage)는 끝의 `-XXX`/`-001`을 떼고 등록하도록 바꿨다(10-08의 XXX→001 규칙 대체).
 - Cloudinary 파일 이름(`…-001.pdf`)과 file_link는 그대로 두었다. PDF 안 Package 번호 `CCGT-TP-BOP-GM-001-N`도 그대로다.
 - (추가) Cloudinary 파일 이름도 맞췄다. 10개 PDF를 `CCGT-TP-BOP-{SYS}-001` → `CCGT-TP-BOP-{SYS}`로 rename하고 file_link를 새 URL로 갱신했다(`scripts_tmp/rename_test_package_cloudinary_20261205.py`). 새 URL에서 받은 파일이 이전 파일과 바이트 단위로 같음을 건마다 확인했다. 이전 링크 `Reports/test_package_strip_001_261205/cloudinary_rename_log.json`.
+
+## 2026-12-08 로딩 막 제거, 먹통·데이터 로딩 문제 수정
+- 전체 화면 로딩 막(스피너)을 없앴다. 대기 중에는 결과 줄 오른쪽에 `Loading…` 글자만 보인다.
+- 목록 조회는 마지막 요청만 그린다(이전 요청 취소, 60초 제한). 탭 전환 때 이전 탭의 필터 목록·건수·페이지 버튼을 비운다.
+- Export는 화면 이동 대신 fetch 다운로드(실패 시 앱 화면이 JSON으로 바뀌던 문제), Print는 같은 창 재사용.
+- 서버: 같은 통계·필터 계산은 한 번만 실행, DB 오류 때 빈 필터 목록을 30분 캐시하던 것 제거, 조회 중 무효화된 결과는 캐시하지 않음, DB 조회 제한 30초.
+- render.yaml: threads 2→8, max-requests 300→2000(워커 1개라 재시작 때마다 잠시 멈춤). 대시보드의 Start Command가 render.yaml보다 우선일 수 있어 확인 필요.
+- 로컬 5100 포트는 Windows가 막을 수 있다. `PORT=5188 python app.py`로 실행.

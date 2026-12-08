@@ -148,6 +148,7 @@ def _use_http1(client: Client):
         old = client.postgrest.session
         client.postgrest.session = httpx.Client(base_url=old.base_url, headers=old.headers, timeout=old.timeout,
                                                 follow_redirects=old.follow_redirects, http2=False)
+        client.postgrest.session.timeout = httpx.Timeout(30)  # 기본 120초면 응답 없는 조회가 스레드를 오래 잡는다
         old.close()
     except AttributeError:
         pass  # 라이브러리 내부 구조가 다르면 기본 세션 유지
@@ -225,9 +226,14 @@ _calc_cache: dict = {}       # 통계 계산 결과 → (ts, value)
 DISTINCT_CACHE_TTL = 1800
 CALC_CACHE_TTL = 300
 
+_cache_gen = 0               # 무효화 횟수 — 조회 도중 무효화되면 그 결과는 캐시에 넣지 않는다
+_key_locks: dict = {}        # 같은 계산을 여러 요청이 동시에 하지 않도록 키마다 잠금
+
 def _invalidate_response_cache(filters=True):
     # 링크 동기화는 필터 목록(Size/Remark/Revision)을 바꾸지 않으므로 filters=False로 부른다.
+    global _cache_gen
     with _resp_cache_lock:
+        _cache_gen += 1
         _resp_cache.clear()
     _calc_cache.clear()
     if filters:
@@ -242,6 +248,7 @@ def cached_get(fn):
             cached = _resp_cache.get(key)
             if cached and (now - cached[0]) < RESP_CACHE_TTL:
                 return jsonify(cached[1])
+            gen = _cache_gen
         result = fn(*args, **kwargs)
         body, status = (result[0], result[1]) if isinstance(result, tuple) else (result, 200)
         if status == 200:
@@ -249,19 +256,30 @@ def cached_get(fn):
                 with _resp_cache_lock:
                     if len(_resp_cache) >= RESP_CACHE_MAX:
                         _resp_cache.clear()
-                    _resp_cache[key] = (now, body.get_json())
+                    if gen == _cache_gen:
+                        _resp_cache[key] = (now, body.get_json())
             except Exception:
                 pass
         return result
     return wrapper
 
-def _memo(key, fn, ttl=CALC_CACHE_TTL):
-    hit = _calc_cache.get(key)
-    if hit and (_time.time() - hit[0]) < ttl:
+def _memo(key, fn, ttl=CALC_CACHE_TTL, cache=_calc_cache):
+    def fresh():
+        hit = cache.get(key)
+        return hit if hit and (_time.time() - hit[0]) < ttl else None
+
+    hit = fresh()
+    if hit:
         return hit[1]
-    value = fn()
-    _calc_cache[key] = (_time.time(), value)
-    return value
+    with _key_locks.setdefault(key, threading.Lock()):
+        hit = fresh()   # 기다리는 동안 앞 요청이 채웠으면 그대로 쓴다
+        if hit:
+            return hit[1]
+        gen = _cache_gen
+        value = fn()
+        if gen == _cache_gen:
+            cache[key] = (_time.time(), value)
+        return value
 
 
 # ── 공통 도우미 ───────────────────────────────────────────────
@@ -291,24 +309,13 @@ def _line_size_raw(line_no):
     return m.group(1).strip() + '"'
 
 def _get_distinct(table, col, system=None):
-    key = (table, col, system or "")
-    hit = _distinct_cache.get(key)
-    if hit and (_time.time() - hit[0]) < DISTINCT_CACHE_TTL:
-        return hit[1]
-    src = "line_no" if col == "size" else col
-    rows = _fetch_all_paginated(get_client(), table, src, not_null=src, eq=("system", system) if system else None)
-    if col == "size":
-        values = sorted({s for s in (_line_size_raw(r.get("line_no")) for r in rows) if s}, key=_size_numeric)
-    else:
-        values = sorted({str(r[src]) for r in rows if r.get(src)})
-    _distinct_cache[key] = (_time.time(), values)
-    return values
-
-def _safe_distinct(table, col, system=None):
-    try:
-        return _get_distinct(table, col, system)
-    except Exception:
-        return []
+    def calc():
+        src = "line_no" if col == "size" else col
+        rows = _fetch_all_paginated(get_client(), table, src, not_null=src, eq=("system", system) if system else None)
+        if col == "size":
+            return sorted({s for s in (_line_size_raw(r.get("line_no")) for r in rows) if s}, key=_size_numeric)
+        return sorted({str(r[src]) for r in rows if r.get(src)})
+    return _memo((table, col, system or ""), calc, DISTINCT_CACHE_TTL, _distinct_cache)
 
 def _safe_int(val, default, min_val=1):
     try:
@@ -525,9 +532,9 @@ def api_stats(cat):
 
 def _iso_filters(system=""):
     # Revision 목록은 DB 실제 값에서 뽑는다(새 Revision이 생겨도 필터에 바로 나타나도록).
-    return {"systems": SYSTEMS, "statuses": _safe_distinct("dwg_iso", "revision"),
-            "remarks": _safe_distinct("dwg_iso", "remark"),
-            "sizes": _safe_distinct("dwg_iso", "size", system or None)}
+    return {"systems": SYSTEMS, "statuses": _get_distinct("dwg_iso", "revision"),
+            "remarks": _get_distinct("dwg_iso", "remark"),
+            "sizes": _get_distinct("dwg_iso", "size", system or None)}
 
 
 @app.route("/api/filters")
@@ -556,43 +563,43 @@ def api_support_filters():
     return jsonify({
         "systems":   SYSTEMS,
         "types":     SUPPORT_TYPES,
-        "revisions": _safe_distinct("support_master", "revision"),
-        "remarks":   _safe_distinct("support_master", "remark"),
-        "sizes":     _safe_distinct("support_master", "size", system or None),
+        "revisions": _get_distinct("support_master", "revision"),
+        "remarks":   _get_distinct("support_master", "remark"),
+        "sizes":     _get_distinct("support_master", "size", system or None),
     })
 
 
 @app.route("/api/pid/filters")
 @cached_get
 def api_pid_filters():
-    return jsonify({"systems": _safe_distinct("pid_master", "system"),
-                    "revisions": _safe_distinct("pid_master", "revision")})
+    return jsonify({"systems": _get_distinct("pid_master", "system"),
+                    "revisions": _get_distinct("pid_master", "revision")})
 
 
 @app.route("/api/valve/filters")
 @cached_get
 def api_valve_filters():
-    return jsonify({"valves": _safe_distinct("valve_master", "valve"),
-                    "revisions": _safe_distinct("valve_master", "revision")})
+    return jsonify({"valves": _get_distinct("valve_master", "valve"),
+                    "revisions": _get_distinct("valve_master", "revision")})
 
 
 @app.route("/api/speciality/filters")
 @cached_get
 def api_speciality_filters():
-    return jsonify({"revisions": _safe_distinct("speciality_master", "revision"),
-                    "titles": _safe_distinct("speciality_master", "title")})
+    return jsonify({"revisions": _get_distinct("speciality_master", "revision"),
+                    "titles": _get_distinct("speciality_master", "title")})
 
 
 @app.route("/api/markedpid/filters")
 @cached_get
 def api_markedpid_filters():
-    return jsonify({"systems": _safe_distinct("marked_pid_master", "system")})
+    return jsonify({"systems": _get_distinct("marked_pid_master", "system")})
 
 
 @app.route("/api/testpackage/filters")
 @cached_get
 def api_testpackage_filters():
-    return jsonify({"systems": _safe_distinct("test_package_master", "system")})
+    return jsonify({"systems": _get_distinct("test_package_master", "system")})
 
 
 @app.route("/api/<cat>/history")

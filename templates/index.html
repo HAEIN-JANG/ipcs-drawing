@@ -547,35 +547,6 @@
     }
 
     /* ─── Loading / Empty ────────────────────────── */
-    .loading-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 255, 255, .7);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .loading-overlay.show {
-      display: flex;
-    }
-
-    .spinner {
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
     .empty-state {
       text-align: center;
       padding: 60px 24px;
@@ -1375,11 +1346,6 @@
   </div>
 
 
-  <!-- ── Loading overlay ─────────────────────────── -->
-  <div class="loading-overlay" id="loading">
-    <div class="spinner"></div>
-  </div>
-
   <!-- ── Toast ────────────────────────────────────── -->
   <div class="toast" id="toast"></div>
 
@@ -1408,16 +1374,21 @@
     const FILTER_IDS = { system: 'filter-system', size: 'filter-size', status: 'filter-status', type: 'filter-type', title: 'filter-title', remark: 'filter-remark' };
 
     /* ─── Utils ─────────────────────────────────────── */
-    let _loadingCount = 0;
-    function showLoading(v) {
-      _loadingCount = Math.max(0, _loadingCount + (v ? 1 : -1));
-      document.getElementById('loading').classList.toggle('show', _loadingCount > 0);
+    // 조회 요청 — 응답이 없으면 60초 뒤 끊는다. signal을 주면 새 요청이 이전 요청을 취소할 수 있다.
+    async function getJson(url, signal) {
+      const timeout = AbortSignal.timeout(60000);
+      const res = await fetch(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+      const d = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
+      if (d.error) throw new Error(d.error);
+      return d;
     }
+    let _toastTimer;
     function toast(msg, ms = 2500) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), ms);
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => el.classList.remove('show'), ms);
     }
     function esc(v) {
       return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1503,6 +1474,11 @@
       document.getElementById('stat-total').textContent = '—';
       document.getElementById('stat-pdf').textContent = '—';
       document.getElementById('stat-revs').innerHTML = '';
+      // 이전 탭의 필터 목록·건수·페이지 버튼이 새 탭에서 눌리지 않도록 함께 비운다
+      Object.values(FILTER_IDS).forEach(id => document.getElementById(id).length = 1);
+      document.getElementById('result-count').textContent = '—';
+      document.getElementById('stat-filtered').textContent = '—';
+      document.getElementById('pagination').innerHTML = '';
       loadStats(cat);
       loadCatFilters(cat);
       loadList();
@@ -1520,9 +1496,7 @@
 
     async function loadStats(cat = state.category) {
       try {
-        const res = await fetch(`/api/${cat}/stats`);
-        const d = await res.json();
-        if (d.error) throw new Error(d.error);
+        const d = await getJson(`/api/${cat}/stats`);
         if (state.category === cat) applyStats(d);
       } catch (e) { console.error('Error loading stats:', e); }
     }
@@ -1530,8 +1504,10 @@
     function populate(id, list, label) {
       if (!list) return;
       const el = document.getElementById(id);
+      const prev = el.value;
       el.innerHTML = `<option value="">ALL ${label}</option>` +
         list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      el.value = list.includes(prev) ? prev : '';   // 목록이 늦게 도착해도 고른 값은 유지
     }
 
     function applyFilters(cat, d) {
@@ -1545,21 +1521,18 @@
 
     async function loadCatFilters(cat) {
       try {
-        const res = await fetch(CAT_META[cat].filtersUrl);
-        const d = await res.json();
+        const d = await getJson(CAT_META[cat].filtersUrl);
         if (state.category === cat) applyFilters(cat, d);
       } catch (e) { console.error('Error loading filters:', e); }
     }
 
     async function refreshSizeOptions(system) {
+      const cat = state.category;
       const qs = system ? `?system=${encodeURIComponent(system)}` : '';
       try {
-        const res = await fetch(`${CAT_META[state.category].filtersUrl}${qs}`);
-        const d = await res.json();
-        const sizes = d.sizes || [];
-        const prev = state.filters.size;
-        populate('filter-size', sizes, 'SIZE');
-        document.getElementById('filter-size').value = sizes.includes(prev) ? prev : '';
+        const d = await getJson(`${CAT_META[cat].filtersUrl}${qs}`);
+        // 기다리는 동안 탭이나 System을 바꿨으면 버린다
+        if (state.category === cat && state.filters.system === system) populate('filter-size', d.sizes || [], 'SIZE');
       } catch (e) { console.error('Error loading sizes:', e); }
     }
 
@@ -1574,21 +1547,22 @@
       updatePageInfo();
     }
 
+    // 가장 마지막에 보낸 목록 요청의 응답만 화면에 그린다(빠르게 눌러도 이전 결과가 덮지 않도록)
+    let listRequest = null;
     async function loadList() {
       const cat = state.category;
-      showLoading(true);
+      listRequest?.abort();
+      const req = listRequest = new AbortController();
+      document.getElementById('page-info').textContent = 'Loading…';
       try {
-        const res = await fetch(`/api/${cat}/drawings?${filterParams({ page: state.page, per_page: state.perPage })}`);
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-        // 조회 중에 탭을 바꿨으면 버린다
-        if (state.category !== cat) return;
+        const data = await getJson(`/api/${cat}/drawings?${filterParams({ page: state.page, per_page: state.perPage })}`, req.signal);
+        if (listRequest !== req) return;
         showList(data);
       } catch (e) {
+        if (listRequest !== req) return;
         console.error(`${cat} load error:`, e);
+        document.getElementById('page-info').textContent = '';
         toast(`Failed to load ${CAT_META[cat].label} data`);
-      } finally {
-        showLoading(false);
       }
     }
 
@@ -1925,16 +1899,17 @@
     }
 
     /* ─── Revision History ─────────────────────────────── */
+    let historyNo = '';
     async function openHistory(no) {
+      historyNo = no;
       const cat = state.category;
       document.getElementById('history-title').textContent = `Revision History — ${no}`;
       const body = document.getElementById('history-body');
       body.innerHTML = '<p class="modal-note">Loading…</p>';
       document.getElementById('history-modal').classList.add('show');
       try {
-        const res = await fetch(`/api/${cat}/history?no=${encodeURIComponent(no)}`);
-        const d = await res.json();
-        if (d.error) throw new Error(d.error);
+        const d = await getJson(`/api/${cat}/history?no=${encodeURIComponent(no)}`);
+        if (historyNo !== no) return;
         const rows = (d.data || []).map(r => `
           <tr>
             <td>${revBadge(r.revision)}</td>
@@ -1946,6 +1921,7 @@
           ? `<table class="history-table"><thead><tr><th>REV.</th><th>ISSUE DATE</th><th>PDF</th><th>REMARK</th></tr></thead><tbody>${rows}</tbody></table>`
           : '<p class="modal-note">No revisions found.</p>';
       } catch (e) {
+        if (historyNo !== no) return;
         body.innerHTML = `<p class="modal-note">Failed to load history: ${esc(e.message)}</p>`;
       }
     }
@@ -2131,14 +2107,30 @@
     }
 
     /* ─── Export / Print ─────────────────────────────── */
-    function handleExportExcel() {
+    // 화면을 이동하지 않고 내려받는다 — 실패해도 앱이 유지되고, 처리 중에는 다시 누를 수 없다
+    async function handleExportExcel() {
+      const btn = document.querySelector('button[title="Export Excel"]');
+      btn.disabled = true;
       toast('Exporting Excel (Filtered)...');
-      window.location.href = `/api/${state.category}/export?${filterParams()}`;
+      try {
+        const res = await fetch(`/api/${state.category}/export?${filterParams()}`, { signal: AbortSignal.timeout(120000) });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Server error (${res.status})`);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(await res.blob());
+        a.download = /filename="?([^";]+)/.exec(res.headers.get('Content-Disposition') || '')?.[1] || 'export.xlsx';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      } catch (e) {
+        toast(`❌ Export failed: ${e.message}`, 4000);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function handlePrintReport() {
       toast('Preparing Print Report...');
-      window.open(`/api/${state.category}/print?${filterParams()}`, '_blank');
+      // 같은 창 이름을 써서 여러 번 눌러도 인쇄 탭이 하나만 열리게 한다
+      window.open(`/api/${state.category}/print?${filterParams()}`, 'ipcs-print');
     }
 
     /* ─── Search Action ────────────────────────────── */
@@ -2158,7 +2150,9 @@
       document.getElementById(id).addEventListener('change', async e => {
         state.filters[k] = e.target.value;
         if (k === 'system' && (state.category === 'iso' || state.category === 'support')) {
-          await refreshSizeOptions(e.target.value);
+          const cat = state.category, system = e.target.value;
+          await refreshSizeOptions(system);
+          if (state.category !== cat || state.filters.system !== system) return;
         }
         handleSearch();
       });
@@ -2178,20 +2172,18 @@
       }
 
       setTabChrome('iso');
+      // 응답을 기다리는 동안 검색·탭 전환을 했으면 초기 목록으로 덮지 않는다
+      const req = listRequest = new AbortController();
+      document.getElementById('page-info').textContent = 'Loading…';
       try {
-        showLoading(true);
-        const res = await fetch('/api/init');
-        const init = await res.json();
-        if (init.error) throw new Error(init.error);
+        const init = await getJson('/api/init');
         if (state.category !== 'iso') return;
         applyFilters('iso', init.filters);
         applyStats(init.stats);
-        showList(init.drawings);
+        if (listRequest === req) showList(init.drawings);
       } catch (e) {
         console.error('Init failed, falling back:', e);
-        switchCategory('iso');
-      } finally {
-        showLoading(false);
+        if (listRequest === req) switchCategory('iso');
       }
     })();
   </script>

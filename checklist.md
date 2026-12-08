@@ -54,3 +54,8 @@ Plan: 2026-09-27 전체 점검 보고서(ipcs-control·ipcs-material 형식)의 
 - [x] dwg_iso 47행, support_master 2행 INSERT, 최신 VIEW·링크 검증
 - [x] 11-19 등록 WD-026~029 C03의 title·line_no 정정
 - [x] WD-026~029 C03 PDF 교체 (Revision 동일, file_link 갱신)
+
+## 2026-12-08 로딩·먹통 수정
+- [x] 로딩 막 제거
+- [x] 요청 경합·Export·캐시 문제 수정, 재현 시험 통과
+- [ ] finish 후 배포, Render Start Command 확인
