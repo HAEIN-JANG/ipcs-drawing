@@ -147,3 +147,7 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - render.yaml: threads 2→8, max-requests 300→2000(워커 1개라 재시작 때마다 잠시 멈춤). 대시보드의 Start Command가 render.yaml보다 우선일 수 있어 확인 필요.
 - 로컬 5100 포트는 Windows가 막을 수 있다. `PORT=5188 python app.py`로 실행.
 - (최적화·finish) 업로드 미리보기 대기 중 파일을 바꾸면 이전 응답을 버리도록 수정. Support 필터 첫 조회를 병렬화(6.9초→3.5초). Render httpx 0.28 venv로 전 탭 조회·Export·Print·이력·업로드 미리보기 확인 후 push.
+
+## 2026-12-09 DW Test Package PDF 교체
+- `Raw File/CCGT-TP-BOP-DW.pdf`(3페이지: 1/3 시트, 신 3/3 시트, 구 3/3 시트)의 신 도면(2페이지) 마킹을 구 도면 마킹에서 다시 만들었다. 좌표는 PDF y축 방향을 맞추고, 신 도면 본문이 표제란 기준 변환보다 (+9.5, -9.5)pt 어긋난 것을 반영했다. 마킹 AP를 새 좌표로 재생성해 Foxit 저장 후에도 선이 찌그러지지 않는다.
+- Cloudinary `CCGT-TP-BOP-DW`를 덮어쓰고 test_package_master(id 5) file_link를 v1796828740으로 갱신했다(`scripts_tmp/relink_dw_package_20261209.py`). 받은 파일이 로컬 PDF와 바이트 단위로 같음을 확인했고 웹 앱 캐시도 비웠다. 이전 PDF·링크 백업 `Reports/test_package_replaced_261209/`.
