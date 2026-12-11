@@ -151,3 +151,6 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 ## 2026-12-09 DW Test Package PDF 교체
 - `Raw File/CCGT-TP-BOP-DW.pdf`(3페이지: 1/3 시트, 신 3/3 시트, 구 3/3 시트)의 신 도면(2페이지) 마킹을 구 도면 마킹에서 다시 만들었다. 좌표는 PDF y축 방향을 맞추고, 신 도면 본문이 표제란 기준 변환보다 (+9.5, -9.5)pt 어긋난 것을 반영했다. 마킹 AP를 새 좌표로 재생성해 Foxit 저장 후에도 선이 찌그러지지 않는다.
 - Cloudinary `CCGT-TP-BOP-DW`를 덮어쓰고 test_package_master(id 5) file_link를 v1796828740으로 갱신했다(`scripts_tmp/relink_dw_package_20261209.py`). 받은 파일이 로컬 PDF와 바이트 단위로 같음을 확인했고 웹 앱 캐시도 비웠다. 이전 PDF·링크 백업 `Reports/test_package_replaced_261209/`.
+
+## 2026-12-11 DW-005-1 도면 PDF 2건 교체
+- Revision 변경 없이 내용만 바뀐 `CCP-W-B135-PI-140-DW-005-1_C03`(id 6369), `CCP-W-B235-PI-140-DW-005-1_C03A`(id 6373)의 Cloudinary PDF를 삭제 후 같은 이름으로 다시 올리고 file_link를 새 버전 URL로 바꿨다(`scripts_tmp/replace_dw005_pdf_20261211.py`). 받은 파일이 Raw File과 바이트 단위로 같음을 확인했고 웹 앱 캐시도 비웠다. 이전 PDF·링크 백업 `Reports/dw005_replaced_261211/`.
