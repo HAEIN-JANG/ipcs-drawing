@@ -60,3 +60,9 @@ Plan: 2026-09-27 전체 점검 보고서(ipcs-control·ipcs-material 형식)의 
 - [x] 요청 경합·Export·캐시 문제 수정, 재현 시험 통과
 - [x] 최적화·finish 후 push
 - [ ] Render Start Command 변경(사용자)
+
+## 2026-12-12 P&ID·ISO DB 갱신
+- [x] P&ID 14건 번호·PDF 이름 변경, 링크 검증
+- [x] P&ID DW·FO·N2 PDF 교체
+- [x] ISO 7건 업로드·등록, 최신 VIEW·링크 검증
+- [x] LN-051 C01A 제목 정정

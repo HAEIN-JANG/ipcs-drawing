@@ -154,3 +154,9 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 
 ## 2026-12-11 DW-005-1 도면 PDF 2건 교체
 - Revision 변경 없이 내용만 바뀐 `CCP-W-B135-PI-140-DW-005-1_C03`(id 6369), `CCP-W-B235-PI-140-DW-005-1_C03A`(id 6373)의 Cloudinary PDF를 삭제 후 같은 이름으로 다시 올리고 file_link를 새 버전 URL로 바꿨다(`scripts_tmp/replace_dw005_pdf_20261211.py`). 받은 파일이 Raw File과 바이트 단위로 같음을 확인했고 웹 앱 캐시도 비웠다. 이전 PDF·링크 백업 `Reports/dw005_replaced_261211/`.
+
+## 2026-12-12 P&ID 번호 변경·교체, ISO 7건 등록
+- P&ID 14건의 drawing_no 끝 `-0001`을 떼고 Cloudinary 파일 이름·file_link도 함께 바꿨다(`scripts_tmp/rename_pid_no_20261212.py`, 백업 `Reports/pid_renamed_261212_195247.json`). HP·LP·IA·SA·FW·FGH는 사용자 지시로 기존 번호를 유지한다. FW는 한 번 바꿨다가 되돌렸다. 예전 PDF 주소는 열리지 않는다.
+- `Raw File/PID` 3건은 기존 DW·FO·N2의 교체본으로 처리했다(발행일 2026-12-11, N2는 C01E). 이전 PDF·행 백업 `Reports/pid_replaced_261212_195815/`. N2 표제란 REV 칸은 C01D로 남아 있고 개정 이력은 C01E다.
+- `Raw File/ISO` 7건을 업로드하고 dwg_iso id 6847~6853으로 등록했다(발행일은 등록일, 로그 `Reports/iso_inserted_261212_200349.json`). LN-051-1/2 Void는 VOID 행을 추가하고 Void 도장본을 `_VOID` 이름으로 올렸다.
+- LN-051-1/2의 C01A 행(5801, 5802) 제목 `HEADER #12`를 도면대로 `HEADER #21`로 고쳤다.
