@@ -160,3 +160,7 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - `Raw File/PID` 3건은 기존 DW·FO·N2의 교체본으로 처리했다(발행일 2026-12-11, N2는 C01E). 이전 PDF·행 백업 `Reports/pid_replaced_261212_195815/`. N2 표제란 REV 칸은 C01D로 남아 있고 개정 이력은 C01E다.
 - `Raw File/ISO` 7건을 업로드하고 dwg_iso id 6847~6853으로 등록했다(발행일은 등록일, 로그 `Reports/iso_inserted_261212_200349.json`). LN-051-1/2 Void는 VOID 행을 추가하고 Void 도장본을 `_VOID` 이름으로 올렸다.
 - LN-051-1/2의 C01A 행(5801, 5802) 제목 `HEADER #12`를 도면대로 `HEADER #21`로 고쳤다.
+
+## 2026-12-16 N2 Test Package 마킹·등록
+- `Raw File/CCGT-TP-BOP-N2.pdf`의 손 마킹을 CAD 선 중심의 Package Line·Flow Arrow·BL·Tag(`CCGT-TP-BOP-N2-001`)로 다시 만들었다(`scripts_tmp/mark_n2_package_20261216.py`). 범위는 손 마킹 그대로이고 BL은 헤더 x=363 한 곳이다. 원본 백업 `Reports/test_package_n2_261216/`.
+- Cloudinary `CCGT-TP-BOP-N2`로 올리고 test_package_master에 system N2로 등록했다(발행일 2026-12-16).

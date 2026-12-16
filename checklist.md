@@ -66,3 +66,7 @@ Plan: 2026-09-27 전체 점검 보고서(ipcs-control·ipcs-material 형식)의 
 - [x] P&ID DW·FO·N2 PDF 교체
 - [x] ISO 7건 업로드·등록, 최신 VIEW·링크 검증
 - [x] LN-051 C01A 제목 정정
+
+## 2026-12-16 N2 Test Package
+- [x] 흐름 표시·Tag·BL 마킹
+- [x] Cloudinary 업로드, test_package_master 등록, 운영 조회 확인
