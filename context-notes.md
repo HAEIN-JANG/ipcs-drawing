@@ -164,3 +164,8 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 ## 2026-12-16 N2 Test Package 마킹·등록
 - `Raw File/CCGT-TP-BOP-N2.pdf`의 손 마킹을 CAD 선 중심의 Package Line·Flow Arrow·BL·Tag(`CCGT-TP-BOP-N2-001`)로 다시 만들었다(`scripts_tmp/mark_n2_package_20261216.py`). 범위는 손 마킹 그대로이고 BL은 헤더 x=363 한 곳이다. 원본 백업 `Reports/test_package_n2_261216/`.
 - Cloudinary `CCGT-TP-BOP-N2`로 올리고 test_package_master에 system N2로 등록했다(발행일 2026-12-16).
+
+## 2026-12-18 개정 ISO 18건 등록
+- `Raw File`의 `{번호}(nOFm)-REV_{Rev}.pdf` 18건을 `{번호}-n_{Rev}.pdf`로 바꿔 Cloudinary에 올리고 dwg_iso id 6854~6871로 등록했다(`scripts_tmp/register_revised_iso_20261218.py`, 로그 `Reports/revised_iso_register_261218_205717.json`). 발행일 2026-12-18(개정표와 같음).
+- PDF에 글자 정보가 없어 line_no·title은 도면 이미지를 읽어 넣었다. FO-020/021은 GM1, IG-025는 FN1, WD-013/014는 GN1로 이전 Rev와 다르다.
+- WD-026~029의 기존 C03 행 제목은 `VENT TO DRAIN PIT`인데 C03A 도면은 `DRAIN TO DRAIN PIT`이라 도면대로 넣었다. C03 행은 고치지 않았다.

@@ -70,3 +70,7 @@ Plan: 2026-09-27 전체 점검 보고서(ipcs-control·ipcs-material 형식)의 
 ## 2026-12-16 N2 Test Package
 - [x] 흐름 표시·Tag·BL 마킹
 - [x] Cloudinary 업로드, test_package_master 등록, 운영 조회 확인
+
+## 2026-12-18 개정 ISO 18건
+- [x] 파일명 변경, Cloudinary 업로드
+- [x] dwg_iso 18행 INSERT, 최신 VIEW·파일 일치 검증
