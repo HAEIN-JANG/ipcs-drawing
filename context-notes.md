@@ -169,3 +169,8 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - `Raw File`의 `{번호}(nOFm)-REV_{Rev}.pdf` 18건을 `{번호}-n_{Rev}.pdf`로 바꿔 Cloudinary에 올리고 dwg_iso id 6854~6871로 등록했다(`scripts_tmp/register_revised_iso_20261218.py`, 로그 `Reports/revised_iso_register_261218_205717.json`). 발행일 2026-12-18(개정표와 같음).
 - PDF에 글자 정보가 없어 line_no·title은 도면 이미지를 읽어 넣었다. FO-020/021은 GM1, IG-025는 FN1, WD-013/014는 GN1로 이전 Rev와 다르다.
 - WD-026~029의 기존 C03 행 제목은 `VENT TO DRAIN PIT`인데 C03A 도면은 `DRAIN TO DRAIN PIT`이라 도면대로 넣었다. C03 행은 고치지 않았다.
+
+## 2026-12-19 로딩·응답 속도 점검
+- 원인: DB 단건 조회는 0.4초로 정상이고, 캐시가 비었을 때 전체 행을 1,000행씩 읽는 필터·통계 계산이 1.5~2.9초 걸렸다. 캐시는 도면 등록(clear_app_cache)·배포 때마다 비워지고, 통계는 5분마다 다시 계산했다.
+- 조치(app.py): dwg_iso·support_master 필터는 한 번 읽어 세 목록이 함께 쓴다(SHARED_SCAN), 페이지 동시 조회 4→8, 통계 캐시 5→30분. 로컬 측정 ISO 필터 2.6→1.7초, 지지대 필터 2.9→2.0초, 지지대 통계 2.8→2.2초, 결과값 동일, 동시 16건 모두 200.
+- 남은 것: support_latest VIEW를 페이지마다 다시 계산하는 구조(개선하려면 DB에 집계 함수 추가 필요), 마지막 페이지를 넘는 page 요청은 500.

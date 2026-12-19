@@ -178,7 +178,7 @@ def _fetch_all_paginated(supabase, table, columns, page_size=PAGE, not_null=None
     rows = list(first.data)
     offsets = range(page_size, first.count or 0, page_size)
     if offsets:
-        with ThreadPoolExecutor(max_workers=4) as ex:
+        with ThreadPoolExecutor(max_workers=8) as ex:
             for res in ex.map(page, offsets):
                 rows.extend(res.data)
     return rows
@@ -224,7 +224,7 @@ RESP_CACHE_MAX = 500   # 검색어마다 키가 생겨 무한히 늘지 않도�
 _distinct_cache: dict = {}   # (table, col, system) → (ts, values)
 _calc_cache: dict = {}       # 통계 계산 결과 → (ts, value)
 DISTINCT_CACHE_TTL = 1800
-CALC_CACHE_TTL = 300
+CALC_CACHE_TTL = 1800
 
 _cache_gen = 0               # 무효화 횟수 — 조회 도중 무효화되면 그 결과는 캐시에 넣지 않는다
 _key_locks: dict = {}        # 같은 계산을 여러 요청이 동시에 하지 않도록 키마다 잠금
@@ -308,10 +308,19 @@ def _line_size_raw(line_no):
         return None
     return m.group(1).strip() + '"'
 
+# 필터 목록이 여러 개인 큰 테이블 — 목록마다 전체를 다시 읽지 않고 한 번 읽어 함께 쓴다.
+SHARED_SCAN = {"dwg_iso": "revision,remark,line_no,system", "support_master": "revision,remark,line_no,system"}
+
 def _get_distinct(table, col, system=None):
     def calc():
         src = "line_no" if col == "size" else col
-        rows = _fetch_all_paginated(get_client(), table, src, not_null=src, eq=("system", system) if system else None)
+        if table in SHARED_SCAN:
+            rows = _memo((table, "rows"), lambda: _fetch_all_paginated(get_client(), table, SHARED_SCAN[table]),
+                         DISTINCT_CACHE_TTL, _distinct_cache)
+            if system:
+                rows = [r for r in rows if r.get("system") == system]
+        else:
+            rows = _fetch_all_paginated(get_client(), table, src, not_null=src, eq=("system", system) if system else None)
         if col == "size":
             return sorted({s for s in (_line_size_raw(r.get("line_no")) for r in rows) if s}, key=_size_numeric)
         return sorted({str(r[src]) for r in rows if r.get(src)})
