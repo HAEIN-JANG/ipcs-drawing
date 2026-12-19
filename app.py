@@ -16,6 +16,7 @@ import httpx
 import openpyxl
 import xlsxwriter
 from flask import Flask, render_template, request, jsonify, send_file, make_response, abort
+from postgrest.exceptions import APIError
 from supabase import create_client, Client, ClientOptions
 
 # httpx 0.28은 첫 연결 때 httpcore를 import한다. 요청 스레드 여럿이 동시에 첫 연결을 만들면
@@ -496,10 +497,18 @@ def _list(cat, args):
     page     = _safe_int(args.get("page", 1), 1)
     per_page = _safe_int(args.get("per_page", 20), 20)
     offset   = (page - 1) * per_page
-    q = _apply_filters(cat, get_client().table(_target(cat, args)).select("*", count="exact"), args)
+    def query(columns):
+        return _apply_filters(cat, get_client().table(_target(cat, args)).select(columns, count="exact"), args)
+
+    q = query("*")
     for o in CATS[cat]["order"] + ("id",):
         q = q.order(o)
-    res = q.range(offset, offset + per_page - 1).execute()
+    try:
+        res = q.range(offset, offset + per_page - 1).execute()
+    except APIError as e:
+        if e.code != "PGRST103":   # 마지막 페이지를 넘긴 요청 — 오류 대신 빈 목록과 전체 건수를 돌려준다
+            raise
+        return {"data": [], "total": query("id").limit(1).execute().count, "page": page}
     return {"data": _decorate(cat, res.data), "total": res.count, "page": page}
 
 
@@ -514,10 +523,32 @@ def api_drawings(cat):
         return jsonify({"error": str(e)}), 500
 
 
+# 지지대는 2만 건이 넘어 행을 읽지 않고 Revision별 건수만 묻는다. 아래에 없는 Revision이 생기면 합이 안 맞아 전체 읽기로 돌아간다.
+COUNT_REVS = ("C01", "C01A", "C01B", "C01C", "C01D", "C02", "C03", "C03A", "C03B", "C04", "C05", "VOID")
+
+def _count_stats(cat):
+    def base():
+        return get_client().table(CATS[cat]["view"]).select("id", count="exact")
+
+    linked_q = base().not_.is_("file_link", "null").neq("file_link", "").or_("revision.is.null,revision.neq.VOID")
+    queries = [base()] + [base().eq("revision", r) for r in COUNT_REVS] + [linked_q]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        total, *counts, linked = ex.map(lambda q: q.limit(1).execute().count or 0, queries)
+    if sum(counts) != total:
+        return None
+    by_rev = {r: n for r, n in zip(COUNT_REVS, counts) if n}
+    return {"total": total, "by_rev": sorted(by_rev.items()),
+            "pdf_target": total - by_rev.get("VOID", 0), "linked": linked}
+
+
 def _cat_stats(cat):
     # 헤더 통계 — 목록과 같은 기준(최신 Revision)으로 Revision 분포와 PDF 연결 수를 센다. VOID는 PDF 대상에서 뺀다.
     def calc():
         cfg = CATS[cat]
+        if cat == "support":
+            stats = _count_stats(cat)
+            if stats:
+                return stats
         cols = "id,file_link" + (",revision" if cfg["rev"] else "")
         rows = _fetch_all_paginated(get_client(), cfg["view"] or cfg["table"], cols)
         by_rev = Counter(r.get("revision") or "—" for r in rows) if cfg["rev"] else Counter()

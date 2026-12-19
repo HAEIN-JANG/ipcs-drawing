@@ -174,3 +174,5 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 원인: DB 단건 조회는 0.4초로 정상이고, 캐시가 비었을 때 전체 행을 1,000행씩 읽는 필터·통계 계산이 1.5~2.9초 걸렸다. 캐시는 도면 등록(clear_app_cache)·배포 때마다 비워지고, 통계는 5분마다 다시 계산했다.
 - 조치(app.py): dwg_iso·support_master 필터는 한 번 읽어 세 목록이 함께 쓴다(SHARED_SCAN), 페이지 동시 조회 4→8, 통계 캐시 5→30분. 로컬 측정 ISO 필터 2.6→1.7초, 지지대 필터 2.9→2.0초, 지지대 통계 2.8→2.2초, 결과값 동일, 동시 16건 모두 200.
 - 남은 것: support_latest VIEW를 페이지마다 다시 계산하는 구조(개선하려면 DB에 집계 함수 추가 필요), 마지막 페이지를 넘는 page 요청은 500.
+- (추가) 지지대 통계는 행을 읽지 않고 Revision별 건수만 병렬로 묻는다(`_count_stats`, 2.2→1.2초, 값 동일). 새 Revision이 생기면 `COUNT_REVS`에 추가해야 빠른 상태가 유지된다(빠져도 합 불일치로 전체 읽기를 해 값은 맞다). PostgREST 집계 함수는 이 프로젝트에서 막혀 있다.
+- (추가) 마지막 페이지를 넘는 page 요청의 500(PGRST103)은 빈 목록과 전체 건수를 돌려주도록 고쳤다.
