@@ -438,18 +438,21 @@ def _xlsx(sheets, filename):
     # sheets: [(시트명, 머리글 목록, 행 목록)] → 다운로드 응답
     output = io.BytesIO()
     wb = xlsxwriter.Workbook(output, {"in_memory": True, "strings_to_formulas": False})
-    head = wb.add_format({"bold": True, "bg_color": "#F1F5F9", "border": 1})
+    # Excel 기본 서식: 맑은 고딕 10, 가로·세로 가운데 정렬
+    base = {"font_name": "맑은 고딕", "font_size": 10, "align": "center", "valign": "vcenter"}
+    body = wb.add_format(base)
+    head = wb.add_format({**base, "bold": True, "bg_color": "#F1F5F9", "border": 1})
     for name, headers, rows in sheets:
         ws = wb.add_worksheet(name[:31])
         ws.write_row(0, 0, headers, head)
         widths = [len(h) + 2 for h in headers]
         for i, row in enumerate(rows, 1):
             vals = ["" if v is None else v for v in row]
-            ws.write_row(i, 0, vals)
+            ws.write_row(i, 0, vals, body)
             for j, v in enumerate(vals):
                 widths[j] = min(60, max(widths[j], len(str(v)) + 2))
         for j, w in enumerate(widths):
-            ws.set_column(j, j, w)
+            ws.set_column(j, j, w, body)
         ws.freeze_panes(1, 0)
         if rows:
             ws.autofilter(0, 0, len(rows), len(headers) - 1)
