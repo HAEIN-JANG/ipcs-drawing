@@ -176,3 +176,8 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 남은 것: support_latest VIEW를 페이지마다 다시 계산하는 구조(개선하려면 DB에 집계 함수 추가 필요), 마지막 페이지를 넘는 page 요청은 500.
 - (추가) 지지대 통계는 행을 읽지 않고 Revision별 건수만 병렬로 묻는다(`_count_stats`, 2.2→1.2초, 값 동일). 새 Revision이 생기면 `COUNT_REVS`에 추가해야 빠른 상태가 유지된다(빠져도 합 불일치로 전체 읽기를 해 값은 맞다). PostgREST 집계 함수는 이 프로젝트에서 막혀 있다.
 - (추가) 마지막 페이지를 넘는 page 요청의 500(PGRST103)은 빈 목록과 전체 건수를 돌려주도록 고쳤다.
+
+## 2026-12-28 DW-037-1 C01C 등록
+- `Raw File/CCP-W-B035-PI-140-DW-037(1OF1)-REV_C01C.pdf`를 `CCP-W-B035-PI-140-DW-037-1_C01C.pdf`로 바꿔 Cloudinary `IPCS_Drawing/DW/Small`에 올리고 dwg_iso id 6872로 등록했다(`scripts_tmp/register_dw037_c01c_20261228.py`, 로그 `Reports/dw037_c01c_register_261228_191659.json`). 발행일 2026-12-28(개정표와 같음).
+- 이전 C01B 행 제목은 `PDEMI`로 오타인데, 신규 행은 도면대로 `DEMI`로 넣었고 C01B 행은 고치지 않았다.
+- ipcs-control JM 비교: PDF 원형 번호는 1~12·15~24·27~37(33건)이라 JM 1~37 중 13·14·25·26이 C01C에서 빠졌다(육안 판독). 사용자가 SQL Editor에서 4건을 삭제했고 백업은 `construction.joint_master_bak_dw037_20261228`(RLS 켬)에 있다.
