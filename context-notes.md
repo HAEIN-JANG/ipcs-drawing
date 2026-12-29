@@ -181,3 +181,11 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - `Raw File/CCP-W-B035-PI-140-DW-037(1OF1)-REV_C01C.pdf`를 `CCP-W-B035-PI-140-DW-037-1_C01C.pdf`로 바꿔 Cloudinary `IPCS_Drawing/DW/Small`에 올리고 dwg_iso id 6872로 등록했다(`scripts_tmp/register_dw037_c01c_20261228.py`, 로그 `Reports/dw037_c01c_register_261228_191659.json`). 발행일 2026-12-28(개정표와 같음).
 - 이전 C01B 행 제목은 `PDEMI`로 오타인데, 신규 행은 도면대로 `DEMI`로 넣었고 C01B 행은 고치지 않았다.
 - ipcs-control JM 비교: PDF 원형 번호는 1~12·15~24·27~37(33건)이라 JM 1~37 중 13·14·25·26이 C01C에서 빠졌다(육안 판독). 사용자가 SQL Editor에서 4건을 삭제했고 백업은 `construction.joint_master_bak_dw037_20261228`(RLS 켬)에 있다.
+
+## 2026-12-29 Raw File ISO 38건·PID 2건 등록, Joint Master 현황
+- 스크립트 `scripts_tmp/register_raw_20261229.py`, 로그·이전 PDF 백업 `Reports/raw_register_261229_215318/`. 발행일은 등록일 2026-12-29(신규 행만).
+- 신규 Revision 15건(dwg_iso id 6873~6887): DW-037-1 C03, B111 IG-034-2 C03, B112 IG-034-1 C03B·IG-034-2 C03A, IA-045-2 C03, FG-120-2·121-2 C03, 그리고 IG-036 1·2(B111·B112·B221·B222) 8건은 DB에 없던 신규 도면(C01, system GT MISC, Small). 파일명은 `{번호}-{시트}_{Rev}.pdf`로 바꿔 올렸다.
+- line_no·title은 PDF 글자에서 읽었다. IA-045-2 title은 PDF값(`…RINGMAIN TO GT IPB #11`)이 C01A 행(`…RINGMAIN`)과 다르고, B111 IG-034-2는 이전 행 title에 줄바꿈이 있어 PDF값을 썼다.
+- DW-037-1은 파일명이 `REV_C03`이고 개정표 날짜 29.12.26이라 C03 신규로 등록했다. 어제(12-28) 등록한 C01C 행(id 6872)은 이번 PDF 개정표에 없는 Revision이라 확인이 필요하다(삭제하지 않음).
+- 같은 Revision 23건은 Revision·발행일 변경 없이 Cloudinary 같은 public_id에 덮어쓰고 file_link만 새 버전으로 갱신(id 6847~6849·6852~6871). PID 2건(CCP-PW-B035-PR-007 id 1, B046-PR-007 id 8)도 Revision·발행일 유지하고 PDF·링크만 교체. 받은 파일이 로컬과 바이트 단위로 같음을 건마다 확인(실패 0).
+- Joint Master 현황 `Reports/ISO_revision_JM_20261229.xlsx`(Drawings·JointMaster 시트, 38도면 452조인트, 스크립트 `scripts_tmp/jm_status_20261229.py`). JM rev가 새 Revision보다 낮은 7도면(DW-037-1, IG-034-2 B111, IG-034-1·2 B112, IA-045-2, FG-120-2·121-2)은 ipcs-control 자동 rev-sync가 맞춘다. IG-036 8건은 JM 조인트가 아직 없다. JM은 읽기만 했고 수정하지 않았다.
