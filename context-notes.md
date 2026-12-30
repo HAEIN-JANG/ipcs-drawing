@@ -196,4 +196,4 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 수정 1: `_audit`가 한 번의 네트워크 오류로 `_audit_cols[table]=False`를 영구 기억하던 것을, 칸 없음(APIError)일 때만 기억하도록 바꿨다.
 - 수정 2: `per_page` 상한을 PAGE(1000)로 제한했다.
 - 수정 3: 프론트 `AbortSignal.timeout/any`는 Chrome 116·Safari 17.4 미만에 없어 모든 조회가 TypeError로 실패한다. `requestSignal()`로 직접 구현했다. 해당 API를 지운 상태로 시험해 통과했다.
-- 남은 것: upload_valve_data.py에 옛 anon key가 하드코딩돼 있다(RLS로 이미 차단된 키, 일회성 스크립트). 삭제는 요청 때 한다.
+- upload_valve_data.py(옛 anon key 하드코딩)는 사용자 요청으로 삭제했다(git 이력에는 남음, 키는 RLS로 이미 차단).
