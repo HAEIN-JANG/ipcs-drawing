@@ -1375,9 +1375,18 @@
 
     /* ─── Utils ─────────────────────────────────────── */
     // 조회 요청 — 응답이 없으면 60초 뒤 끊는다. signal을 주면 새 요청이 이전 요청을 취소할 수 있다.
+    // AbortSignal.timeout/any는 구형 브라우저에 없어 직접 만든다(없으면 모든 조회가 TypeError로 실패).
+    function requestSignal(ms, signal) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      const stop = () => { clearTimeout(timer); ctrl.abort(); };
+      if (signal) signal.aborted ? stop() : signal.addEventListener('abort', stop, { once: true });
+      return { signal: ctrl.signal, done: () => clearTimeout(timer) };
+    }
     async function getJson(url, signal) {
-      const timeout = AbortSignal.timeout(60000);
-      const res = await fetch(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+      const t = requestSignal(60000, signal);
+      let res;
+      try { res = await fetch(url, { signal: t.signal }); } finally { t.done(); }
       const d = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
       if (d.error) throw new Error(d.error);
       return d;
@@ -2115,8 +2124,9 @@
       const btn = document.querySelector('button[title="Export Excel"]');
       btn.disabled = true;
       toast('Exporting Excel (Filtered)...');
+      const t = requestSignal(120000);
       try {
-        const res = await fetch(`/api/${state.category}/export?${filterParams()}`, { signal: AbortSignal.timeout(120000) });
+        const res = await fetch(`/api/${state.category}/export?${filterParams()}`, { signal: t.signal });
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Server error (${res.status})`);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(await res.blob());
@@ -2126,6 +2136,7 @@
       } catch (e) {
         toast(`❌ Export failed: ${e.message}`, 4000);
       } finally {
+        t.done();
         btn.disabled = false;
       }
     }

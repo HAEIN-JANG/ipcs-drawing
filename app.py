@@ -203,8 +203,10 @@ def _audit(table, rows, via):
         try:
             get_client().table(table).select("updated_at,updated_by").limit(1).execute()
             _audit_cols[table] = True
+        except APIError:
+            _audit_cols[table] = False   # 칸이 없다는 확정 오류만 기억한다 — 일시적 네트워크 오류로 이력 기록이 영구히 꺼지지 않게
         except Exception:
-            _audit_cols[table] = False
+            return rows
     if _audit_cols[table]:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         for r in rows:
@@ -498,7 +500,7 @@ def index():
 
 def _list(cat, args):
     page     = _safe_int(args.get("page", 1), 1)
-    per_page = _safe_int(args.get("per_page", 20), 20)
+    per_page = min(_safe_int(args.get("per_page", 20), 20), PAGE)   # 1회 최대 1,000행 — 큰 값이 500 오류·메모리 낭비가 되지 않게
     offset   = (page - 1) * per_page
     def query(columns):
         return _apply_filters(cat, get_client().table(_target(cat, args)).select(columns, count="exact"), args)

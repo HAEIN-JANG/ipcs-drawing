@@ -190,3 +190,10 @@ ALTER TABLE drawing.marked_pid_master  ADD COLUMN IF NOT EXISTS updated_at times
 - 같은 Revision 23건은 Revision·발행일 변경 없이 Cloudinary 같은 public_id에 덮어쓰고 file_link만 새 버전으로 갱신(id 6847~6849·6852~6871). PID 2건(CCP-PW-B035-PR-007 id 1, B046-PR-007 id 8)도 Revision·발행일 유지하고 PDF·링크만 교체. 받은 파일이 로컬과 바이트 단위로 같음을 건마다 확인(실패 0).
 - Joint Master 현황 `Reports/ISO_revision_JM_20261229.xlsx`(Drawings·JointMaster 시트, 38도면 452조인트, 스크립트 `scripts_tmp/jm_status_20261229.py`). JM rev가 새 Revision보다 낮은 7도면(DW-037-1, IG-034-2 B111, IG-034-1·2 B112, IA-045-2, FG-120-2·121-2)은 ipcs-control 자동 rev-sync가 맞춘다. IG-036 8건은 JM 조인트가 아직 없다. JM은 읽기만 했고 수정하지 않았다.
 - (추가) 사용자 지시로 DW-037-1 C01C 행(id 6872)과 Cloudinary `_C01C` PDF를 삭제해 C03(id 6873, 발행일 2026-12-29)만 남겼다(백업 `Reports/dw037_c01c_removed_261229/`, 스크립트 `scripts_tmp/merge_dw037_c01c_into_c03_20261229.py`). JM의 DW-037-1 33조인트는 rev C01C 그대로이며 자동 동기화가 C03으로 맞춘다(12-28에 JM 13·14·25·26 삭제한 것은 그대로).
+
+## 2026-12-30 전체 점검
+- 운영 URL 점검 시점에는 전 API 200(0.5~1.3초)이라 서버 장애는 재현되지 않았다. Render 계정(MCP)에는 ipcs-drawing 서비스가 보이지 않아 운영 로그는 못 봤다.
+- 수정 1: `_audit`가 한 번의 네트워크 오류로 `_audit_cols[table]=False`를 영구 기억하던 것을, 칸 없음(APIError)일 때만 기억하도록 바꿨다.
+- 수정 2: `per_page` 상한을 PAGE(1000)로 제한했다.
+- 수정 3: 프론트 `AbortSignal.timeout/any`는 Chrome 116·Safari 17.4 미만에 없어 모든 조회가 TypeError로 실패한다. `requestSignal()`로 직접 구현했다. 해당 API를 지운 상태로 시험해 통과했다.
+- 남은 것: upload_valve_data.py에 옛 anon key가 하드코딩돼 있다(RLS로 이미 차단된 키, 일회성 스크립트). 삭제는 요청 때 한다.
